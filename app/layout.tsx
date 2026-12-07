@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://jack-sleath.github.io/traindle";
+const siteUrl = "https://traindle.jack-sleath.dev";
 const ogImageUrl = `${siteUrl}/og-image.png`;
 
 export const metadata: Metadata = {
