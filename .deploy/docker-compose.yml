@@ -1,0 +1,32 @@
+# Traindle, self-hosted on jacksbox (replaces GitHub Pages). Lives in ~/traindle on the server.
+# ./src is a git clone of this repo; update.sh (jack's crontab, every 5 min) pulls and, if main moved,
+# rebuilds with node in a throwaway container and syncs out/ into ./www. Set up with .deploy/deploy.sh.
+name: traindle
+
+services:
+  web:
+    image: nginx:stable-alpine
+    container_name: traindle
+    labels:  # shows up on the LAN dashboard (~/homepage, port 3000)
+      homepage.group: Apps
+      homepage.name: Traindle
+      homepage.icon: mdi-train
+      homepage.href: http://192.168.1.100:8097
+      homepage.description: Daily UK railway station guessing game (traindle.jack-sleath.dev)
+      homepage.siteMonitor: http://192.168.1.100:8097
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    ports:
+      - "0.0.0.0:8097:80"     # LAN (IPv4 only); public via the tunnel network
+    volumes:
+      - ./www:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [default, tunnel]   # tunnel = shared with cloudflared (public hostname)
+    logging:
+      options: { max-size: 10m, max-file: "3" }
+
+networks:
+  tunnel:            # shared with cloudflared; only services that should be public join it
+    name: tunnel
+    external: true

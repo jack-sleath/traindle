@@ -84,7 +84,7 @@ export default function Home() {
       .map((g) => categories.map((c) => resultEmoji(g.result[c])).join(''))
       .join('\n');
     const easyTag = easyMode ? ' [easy mode]' : '';
-    return `Traindle ${dateStr} — ${score}${easyTag}\n${grid}\nhttps://jack-sleath.github.io/traindle/`;
+    return `Traindle ${dateStr} — ${score}${easyTag}\n${grid}\nhttps://traindle.jack-sleath.dev/`;
   }
 
   async function handleShare() {

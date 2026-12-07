@@ -2,7 +2,7 @@
 
 Poeltl-style daily guessing game for UK railway stations. Each day a mystery station is chosen — guess it by name or CRS code and receive colour-coded feedback across five categories.
 
-**Live at:** https://jack-sleath.github.io/traindle/
+**Live at:** https://traindle.jack-sleath.dev/
 
 ---
 
@@ -88,11 +88,12 @@ The game runs entirely client-side against `public/stations.json`. No API keys o
 
 ## Deployment
 
-The site deploys to GitHub Pages via GitHub Actions. Pushing to `main` triggers the workflow at [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs `npm run build` (producing a static `out/` folder) and publishes it.
+The site is self-hosted on jacksbox (a home server) as a static nginx container, public at https://traindle.jack-sleath.dev through a Cloudflare Tunnel. Config lives in [`.deploy/`](.deploy/):
 
-**One-time setup** — in the GitHub repo settings go to **Settings → Pages** and set the source to **GitHub Actions**.
+- `deploy.sh` sets everything up (idempotent): clones the repo on the server, copies the config, builds, starts nginx on LAN port 8097 and adds a cron job.
+- `update.sh` runs every 5 minutes from cron: if `main` moved, it runs `npm ci && npm run build` in a throwaway `node:24-alpine` container and syncs `out/` into the served folder. Force a rebuild with `FORCE=1 ./update.sh` on the server.
 
-The build sets `basePath: /traindle` so all assets resolve correctly under `jack-sleath.github.io/traindle/`.
+So deploying = pushing to `main`.
 
 ---
 
